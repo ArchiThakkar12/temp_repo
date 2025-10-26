@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class TransactionService {
@@ -56,5 +57,17 @@ public class TransactionService {
         transaction.setFromAccount(accountRepository.findById(fromAccountId).get());
         transaction.setToAccount(accountRepository.findById(toAccountId).get());
         return transactionRepository.save(transaction);
+    }
+
+    public List<Transaction> getTransactionHistory(Long accountId, String type, LocalDateTime start, LocalDateTime end) {
+        if (type != null && start != null && end != null) {
+            return transactionRepository.findByAccountIdAndTypeAndTimestampBetween(accountId, type, start, end);
+        } else if (type != null) {
+            return transactionRepository.findByAccountIdAndType(accountId, type);
+        } else if (start != null && end != null) {
+            return transactionRepository.findByAccountIdAndTimestampBetween(accountId, start, end);
+        } else {
+            return transactionRepository.findByAccountId(accountId);
+        }
     }
 }
